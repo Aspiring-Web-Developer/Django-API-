@@ -45,34 +45,52 @@ class Book_Edit(APIView):
             serializer.save()
         return Response ({"msg":"Data ubdated","Data":serializer.data})
 
+from django.db.models import Min,Max,Count,Avg,Sum
+
 def filter_books(request):
 #Get all books by a specific author — use filter() to retrieve books written by the given author.
     # book=Book_Models.objects.filter(author="Lokesh Kanagaraj")
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
 
 #Get all books published after a particular year — use filter() with a comparison lookup.
     # book=Book_Models.objects.filter(published_year__lt=2020)
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
 
 #Get books whose stock is less than their price — use F() expression for field-to-field comparison.
     # book=Book_Models.objects.filter(stock__lt=F('price'))
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
 
 #Get all books except those written by a specific author — use exclude()
     # book=Book_Models.objects.exclude(author='Lokesh Kanagaraj')
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
 
 #Get only the titles of all books — use values_list() with flat=True.
     # book=Book_Models.objects.values_list('title',flat=True)
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
 
 #Get a unique list of authors — use values_list() with distinct().
     # book=Book_Models.objects.values_list('author',flat=True).distinct()
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
 
 
     # return HttpResponse (book)
 
 #Get books within a given price range (min–max) — use filter() with range.
     # book=Book_Models.objects.filter(price__gt=200,price__lt=1000)
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
 
  #Get books that satisfy multiple conditions (e.g., price > 500 and stock > 10) — use Q() objects for combining filters.   
 
     # book=Book_Models.objects.filter(Q(price__lt=500,stock__gt=10))
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
 
 #Update all book prices by increasing them 10% — use update() with F() arithmetic.
 
@@ -92,14 +110,75 @@ def filter_books(request):
     
 #Get books ordered by price (ascending or descending) — use order_by().
     #   book=Book_Models.objects.order_by('-price')
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
     
 
 
 #Get the latest 5 books based on published year — use order_by('-published_year')[:5].
     #   book=Book_Models.objects.order_by('-published_year')[:2]
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
 
 
 #Search books by keyword in title — use filter() with icontains.
-      book=Book_Models.objects.filter(title__icontains='vikram')
-      serialize=Book_serializer(book,many=True)
-      return JsonResponse(serialize.data,safe=False)
+    #   book=Book_Models.objects.filter(title__icontains='vikram')
+    #   serialize=Book_serializer(book,many=True)
+    #   return JsonResponse(serialize.data,safe=False)
+
+
+#AGGREGATE
+
+
+#Find the total number of books in the table — use Count('id').
+
+        # book=Book_Models.objects.aggregate(Count_Book=Count('id'))
+        # print(book)
+        # return  HttpResponse(book['Count_Book']) #4
+        # # return JsonResponse(book) #{'Count_Book' : 4}
+
+#Find the total stock of all books — use Sum('stock').
+        #   book=Book_Models.objects.aggregate(sums=Sum('stock'))
+        #   print(book)
+        #   return HttpResponse(book['sums'])
+
+#Find the average price of all books — use Avg('price').
+
+        #   book=Book_Models.objects.aggregate(Avrg=Avg('price'))
+        #   print(book)
+        #   return HttpResponse(book['Avrg'])
+
+#Find the highest book price — use Max('price').
+        #   book=Book_Models.objects.aggregate(maxi=Max('price'))
+        #   print(book)
+        #   return HttpResponse(book['maxi'])
+
+#Find the lowest book price — use Min('price').
+            #  book=Book_Models.objects.aggregate(mini=Min('price'))
+            #  print(book)
+            #  return HttpResponse(book['mini'])
+
+#Find the total number of unique authors — use Count('author', distinct=True).
+            #  book= Book_Models.objects.aggregate(uni=Count('author',distinct=True))
+            #  print(book)
+            #  return HttpResponse(book['uni'])
+#Find the total value of all books (price × stock) — use Sum(F('price') * F('stock')).
+            #  total=Book_Models.objects.aggregate(val=Sum(F('price')*F('stock')))
+            #  print(total)
+            #  return HttpResponse(total['val'])
+#Find the total number of books published after 2020 — combine filter() with aggregate().
+            #   after=Book_Models.objects.filter(published_year__gt=2021).aggregate(total=Count('published_year'))
+            #   print(after)
+            #   return HttpResponse(after['total'])
+
+#Find the average stock for books priced above 500 — use filter + Avg('stock').
+         
+            #    total=Book_Models.objects.filter(price__gt=500).aggregate(avrg=Avg('price'))
+            #    print(total)
+            #    return HttpResponse (total['avrg'])
+
+#Find the difference between max and min price using F() — use two separate aggregates and calculate in Python.
+                min_price=Book_Models.objects.aggregate(F(total=(Min('price'))-(Max('price'))))
+                print(min_price)
+                return HttpResponse(min_price['total'])
+
