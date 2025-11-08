@@ -178,7 +178,7 @@ def filter_books(request):
             #    return HttpResponse (total['avrg'])
 
 #Find the difference between max and min price using F() — use two separate aggregates and calculate in Python.
-                min_price=Book_Models.objects.aggregate(F(total=(Min('price'))-(Max('price'))))
+                min_price=Book_Models.objects.aggregate(total=(Min(F('price')))-(Max('price')))
                 print(min_price)
                 return HttpResponse(min_price['total'])
 
